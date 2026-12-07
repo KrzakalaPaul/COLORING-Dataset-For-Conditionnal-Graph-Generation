@@ -139,6 +139,7 @@ def exact_color_graph(
     adjacency_matrix: NDArray[np.bool_],
     n_colors: int,
     max_search_steps: int | None = None,
+    rng: np.random.Generator | None = None,
 ) -> NDArray[np.intp] | None:
     """Find a proper coloring with a DSATUR-guided backtracking search.
 
@@ -147,7 +148,9 @@ def exact_color_graph(
     backtracking search is complete when ``max_search_steps`` is omitted. With
     a step limit, it can also return ``None`` when that limit is reached, so
     dataset generation can retry a rare hard draw. A search step is one call
-    to the recursive search function, not an elapsed-time limit.
+    to the recursive search function, not an elapsed-time limit. When ``rng``
+    is provided, tied nodes and available colors are tried in random order.
+    Without it, the previous deterministic search order is retained.
     """
     n_nodes = adjacency_matrix.shape[0]
     neighbors = [
@@ -173,21 +176,26 @@ def exact_color_graph(
         saturation[~uncolored] = -1
         highest_saturation = saturation.max()
         candidates = np.flatnonzero(saturation == highest_saturation)
-        node = candidates[np.argmax(degrees[candidates])]
+        candidates = candidates[degrees[candidates] == degrees[candidates].max()]
+        node = candidates[0] if rng is None else int(rng.choice(candidates))
 
         available_colors = np.flatnonzero(neighbor_color_counts[node] == 0)
-        # Try colors that constrain the fewest remaining neighbours first.
-        color_impacts = np.array(
-            [
-                sum(
-                    colors[neighbor] == -1
-                    and neighbor_color_counts[neighbor, color] == 0
-                    for neighbor in neighbors[node]
-                )
-                for color in available_colors
-            ]
-        )
-        for color in available_colors[np.argsort(color_impacts, kind="stable")]:
+        if rng is None:
+            # Preserve the old ordering for direct, deterministic calls.
+            color_impacts = np.array(
+                [
+                    sum(
+                        colors[neighbor] == -1
+                        and neighbor_color_counts[neighbor, color] == 0
+                        for neighbor in neighbors[node]
+                    )
+                    for color in available_colors
+                ]
+            )
+            available_colors = available_colors[np.argsort(color_impacts, kind="stable")]
+        else:
+            available_colors = rng.permutation(available_colors)
+        for color in available_colors:
             colors[node] = color
             for neighbor in neighbors[node]:
                 if colors[neighbor] == -1:
@@ -213,13 +221,15 @@ def color_graph(
 ) -> NDArray[np.intp] | None:
     """Color ``adjacency_matrix`` using the selected coloring strategy.
 
-    This is the pipeline's stable coloring hook. It allows at most 1,000
-    recursive search steps per draw; a rare hard graph is retried rather than
-    blocking dataset generation. Call :func:`exact_color_graph` without a
-    limit when a conclusive coloring answer is required.
+    This is the pipeline's stable coloring hook. Random node ties and color
+    order avoid privileging fixed color IDs. It allows at most 1,000 recursive
+    search steps per draw; a rare hard graph is retried rather than blocking
+    generation. Call :func:`exact_color_graph` without a limit when a
+    conclusive coloring answer is required.
     """
-    del rng  # Reserved in the interface for future randomized strategies.
-    return exact_color_graph(adjacency_matrix, n_colors, max_search_steps=1_000)
+    return exact_color_graph(
+        adjacency_matrix, n_colors, max_search_steps=1_000, rng=rng
+    )
 
 
 def generate_coloring_sample(

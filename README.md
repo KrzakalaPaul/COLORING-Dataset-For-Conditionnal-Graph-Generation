@@ -54,6 +54,10 @@ including when same-color pixels touch only at a corner.
 Generation also retries a draw if coloring exceeds 1,000 recursive search steps.
 This limit applies only to dataset generation; an unlimited
 `exact_color_graph` call remains available for a conclusive coloring result.
+During generation, tied nodes and available colors are tried in seeded random
+order. This avoids systematically favoring low color IDs and improves the
+balance of colors within each sample, although equal class sizes are not
+guaranteed.
 
 Load a dataset lazily, including a slice of samples, with:
 
@@ -93,6 +97,8 @@ without a seed uses stable dataset-index order for ties.
 Run [demo_defog.py](demo_defog.py) to see dataset creation, WL splitting, and
 conversion in sequence. Edit its options at the top to choose dataset sizes,
 split fractions, whether to include images, and whether to delete source files.
+The demo saves a plot of a few image/graph pairs as `sample_preview.png` in the
+output directory immediately after dataset creation.
 This step additionally requires PyTorch and PyTorch Geometric in the environment.
 
 ```python
@@ -147,6 +153,8 @@ original dataset index, and its fold when available.
 Both plotting functions leave titles unset by default; pass `title="..."` to
 set one. `plot_graph` also accepts `node_positions`, an `(n_nodes, 2)` array;
 without it, a Kamada--Kawai layout is computed.
+By default, both plots use the yellow, blue, green, and red palette from
+`Coloring_Inputs.png`; pass `cmap` to choose another Matplotlib colormap.
 
 ## Reconstruct a graph from an image
 
