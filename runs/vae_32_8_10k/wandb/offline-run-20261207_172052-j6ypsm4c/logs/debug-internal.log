@@ -1,0 +1,16 @@
+{"time":"2026-12-07T17:20:53.173252509+01:00","level":"INFO","msg":"stream: starting","core version":"0.19.11","symlink path":"runs/vae_32_8_10k/wandb/offline-run-20261207_172052-j6ypsm4c/logs/debug-core.log"}
+{"time":"2026-12-07T17:20:53.277433964+01:00","level":"WARN","msg":"GraphQL client is nil, skipping feature loading"}
+{"time":"2026-12-07T17:20:53.277512794+01:00","level":"INFO","msg":"created new stream","id":"j6ypsm4c"}
+{"time":"2026-12-07T17:20:53.277524741+01:00","level":"INFO","msg":"stream: started","id":"j6ypsm4c"}
+{"time":"2026-12-07T17:20:53.277541639+01:00","level":"INFO","msg":"sender: started","stream_id":"j6ypsm4c"}
+{"time":"2026-12-07T17:20:53.277541605+01:00","level":"INFO","msg":"writer: Do: started","stream_id":"j6ypsm4c"}
+{"time":"2026-12-07T17:20:53.277584953+01:00","level":"INFO","msg":"handler: started","stream_id":"j6ypsm4c"}
+{"time":"2026-12-07T17:20:53.280012858+01:00","level":"INFO","msg":"Starting system monitor"}
+{"time":"2026-12-07T17:20:53.593952844+01:00","level":"INFO","msg":"Stopping system monitor"}
+{"time":"2026-12-07T17:20:53.59404915+01:00","level":"INFO","msg":"Stopped system monitor"}
+{"time":"2026-12-07T17:20:53.594587186+01:00","level":"INFO","msg":"handler: operation stats","stats":{}}
+{"time":"2026-12-07T17:20:53.596260679+01:00","level":"INFO","msg":"stream: closing","id":"j6ypsm4c"}
+{"time":"2026-12-07T17:20:53.596269375+01:00","level":"INFO","msg":"handler: closed","stream_id":"j6ypsm4c"}
+{"time":"2026-12-07T17:20:53.596273338+01:00","level":"INFO","msg":"writer: Close: closed","stream_id":"j6ypsm4c"}
+{"time":"2026-12-07T17:20:53.59630353+01:00","level":"INFO","msg":"sender: closed","stream_id":"j6ypsm4c"}
+{"time":"2026-12-07T17:20:53.596322074+01:00","level":"INFO","msg":"stream: closed","id":"j6ypsm4c"}

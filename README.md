@@ -34,6 +34,8 @@ print(sample.image[0])   # color-ID image (when INCLUDE_IMAGE=True)
 
 Install the dependencies with `python3 -m pip install -r requirements.txt`.
 
+For image-only pretrained embeddings, see the [CNN-VAE pipeline](image_vae/README.md).
+
 ## Generate a dataset
 
 ```python

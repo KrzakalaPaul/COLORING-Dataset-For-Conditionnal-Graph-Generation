@@ -1,0 +1,59 @@
+{
+  "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "python": "CPython 3.9.21",
+  "startedAt": "2026-12-07T16:20:53.169960Z",
+  "args": [
+    "--preset",
+    "tiny",
+    "--dataset-dir",
+    "data/vae_32_8_10k",
+    "--run-dir",
+    "runs/vae_32_8_10k",
+    "--generate-samples",
+    "10000",
+    "--epochs",
+    "20",
+    "--batch-size",
+    "64",
+    "--scheduler-steps",
+    "2500",
+    "--accelerator",
+    "cpu",
+    "--wandb-mode",
+    "offline"
+  ],
+  "program": "-m image_vae.train",
+  "git": {
+    "remote": "https://github.com/KrzakalaPaul/COLORING.git",
+    "commit": "933f1984ebe16d9999020c47cbbb723a2eb8b5f1"
+  },
+  "root": "runs/vae_32_8_10k",
+  "host": "LaBrique",
+  "executable": "/home/krzakala/anaconda3/envs/myenv/bin/python",
+  "cpu_count": 20,
+  "cpu_count_logical": 28,
+  "gpu": "NVIDIA RTX 3500 Ada Generation Laptop GPU",
+  "gpu_count": 1,
+  "disk": {
+    "/": {
+      "total": "993378283520",
+      "used": "824711221248"
+    }
+  },
+  "memory": {
+    "total": "16433598464"
+  },
+  "cpu": {
+    "count": 20,
+    "countLogical": 28
+  },
+  "gpu_nvidia": [
+    {
+      "name": "NVIDIA RTX 3500 Ada Generation Laptop GPU",
+      "memoryTotal": "12878610432",
+      "cudaCores": 5120,
+      "architecture": "Ada"
+    }
+  ],
+  "cudaVersion": "13.0"
+}

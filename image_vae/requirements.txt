@@ -1,0 +1,4 @@
+-r ../requirements.txt
+torch>=2.1
+lightning>=2.2,<3
+wandb>=0.19,<1

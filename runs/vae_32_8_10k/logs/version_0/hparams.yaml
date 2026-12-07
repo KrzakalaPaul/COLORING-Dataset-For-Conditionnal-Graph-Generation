@@ -1,0 +1,9 @@
+base_channels: 16
+boundary_weight: 2.0
+kl_weight: 0.001
+latent_dim: 128
+learning_rate: 0.001
+min_learning_rate: 1.0e-05
+n_colors: 4
+n_pixels: 32
+scheduler_steps: 2500
