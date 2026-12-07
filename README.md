@@ -4,6 +4,25 @@ COLORING is a synthetic dataset of image/graph pairs.  Each integer image is a
 Voronoi partition whose region adjacency is the target planar graph; adjacent
 regions are assigned different color IDs.
 
+Run [demo_defog.py](demo_defog.py) to generate COLORING in a PyTorch Geometric
+format similar to DeFoG: `train.pt`, `val.pt`, and `test.pt`. Load one training
+sample with PyTorch and PyG:
+
+```python
+import torch
+from torch_geometric.data import InMemoryDataset
+from torch_geometric.utils import to_dense_adj
+
+dataset = InMemoryDataset(root=None)
+dataset.data, dataset.slices = torch.load(
+    "data/coloring_defog_demo_pt/train.pt", map_location="cpu", weights_only=False
+)
+sample = dataset[0]
+print(to_dense_adj(sample.edge_index, max_num_nodes=sample.num_nodes)[0])  # adjacency
+print(sample.x)          # one-hot node colors
+print(sample.image[0])   # color-ID image (when INCLUDE_IMAGE=True)
+```
+
 - **Top row**: Input image  
 - **Bottom row**: Target graph  
 
