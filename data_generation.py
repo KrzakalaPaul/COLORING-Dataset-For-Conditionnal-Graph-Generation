@@ -15,6 +15,7 @@ from typing import NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
+from scipy import ndimage
 from scipy.spatial import cKDTree
 from tqdm.auto import tqdm
 
@@ -26,6 +27,10 @@ class ColoringSample(NamedTuple):
     adjacency_matrix: NDArray[np.bool_]
     node_colors: NDArray[np.integer]
     n_nodes: int
+
+
+class _SearchBudgetExceeded(Exception):
+    """Stop a hard coloring draw so dataset generation can try another."""
 
 
 def _smallest_unsigned_dtype(maximum_value: int) -> np.dtype:
@@ -95,6 +100,21 @@ def rasterize_voronoi(
     return region_indices.reshape(n_pixels, n_pixels)
 
 
+def regions_are_four_connected(regions: NDArray[np.intp], n_nodes: int) -> bool:
+    """Return whether IDs ``0..n_nodes-1`` each form one 4-connected region.
+
+    ``regions`` is the two-dimensional output of :func:`rasterize_voronoi`.
+    The default two-dimensional ``ndimage.label`` structure connects pixels
+    sharing a side, not pixels touching only at a corner. Bounding boxes keep
+    each labeling operation local; the check stops at the first failed region.
+    """
+    boxes = ndimage.find_objects(regions + 1, max_label=n_nodes)
+    for region, bounds in enumerate(boxes):
+        if bounds is None or ndimage.label(regions[bounds] == region)[1] != 1:
+            return False
+    return True
+
+
 def adjacency_from_regions(regions: NDArray[np.intp], n_nodes: int) -> NDArray[np.bool_]:
     """Build region adjacency from horizontal and vertical raster boundaries."""
     adjacency_matrix = np.zeros((n_nodes, n_nodes), dtype=bool)
@@ -116,15 +136,18 @@ def adjacency_from_regions(regions: NDArray[np.intp], n_nodes: int) -> NDArray[n
 
 
 def exact_color_graph(
-    adjacency_matrix: NDArray[np.bool_], n_colors: int
+    adjacency_matrix: NDArray[np.bool_],
+    n_colors: int,
+    max_search_steps: int | None = None,
 ) -> NDArray[np.intp] | None:
     """Find a proper coloring with a DSATUR-guided backtracking search.
 
     DSATUR selects the uncolored node with the greatest number of differently
     colored neighbors, breaking ties by degree.  Unlike a greedy coloring, the
-    backtracking search is complete: it returns ``None`` only when no proper
-    coloring using ``n_colors`` exists.  The routine is intentionally isolated
-    so another coloring implementation can later replace it.
+    backtracking search is complete when ``max_search_steps`` is omitted. With
+    a step limit, it can also return ``None`` when that limit is reached, so
+    dataset generation can retry a rare hard draw. A search step is one call
+    to the recursive search function, not an elapsed-time limit.
     """
     n_nodes = adjacency_matrix.shape[0]
     neighbors = [
@@ -135,8 +158,13 @@ def exact_color_graph(
     # ``neighbor_color_counts[node, color]`` supports O(degree) updates and
     # makes saturation-degree computation cheap during search.
     neighbor_color_counts = np.zeros((n_nodes, n_colors), dtype=np.intp)
+    search_steps = 0
 
     def search(n_colored: int) -> bool:
+        nonlocal search_steps
+        search_steps += 1
+        if max_search_steps is not None and search_steps > max_search_steps:
+            raise _SearchBudgetExceeded
         if n_colored == n_nodes:
             return True
 
@@ -174,7 +202,10 @@ def exact_color_graph(
             colors[node] = -1
         return False
 
-    return colors if search(0) else None
+    try:
+        return colors if search(0) else None
+    except _SearchBudgetExceeded:
+        return None
 
 
 def color_graph(
@@ -182,11 +213,13 @@ def color_graph(
 ) -> NDArray[np.intp] | None:
     """Color ``adjacency_matrix`` using the selected coloring strategy.
 
-    This is the pipeline's stable coloring hook.  Replace the delegated
-    implementation when evaluating another coloring method.
+    This is the pipeline's stable coloring hook. It allows at most 1,000
+    recursive search steps per draw; a rare hard graph is retried rather than
+    blocking dataset generation. Call :func:`exact_color_graph` without a
+    limit when a conclusive coloring answer is required.
     """
     del rng  # Reserved in the interface for future randomized strategies.
-    return exact_color_graph(adjacency_matrix, n_colors)
+    return exact_color_graph(adjacency_matrix, n_colors, max_search_steps=1_000)
 
 
 def generate_coloring_sample(
@@ -196,15 +229,20 @@ def generate_coloring_sample(
     n_colors: int,
     seed_sequence: np.random.SeedSequence,
 ) -> ColoringSample:
-    """Generate one valid COLORING sample, retrying only failed random draws."""
+    """Generate one sample, retrying disconnected or hard-to-color draws.
+
+    Region connectivity is checked before adjacency construction or coloring,
+    so a returned image reconstructs to exactly ``n_nodes`` graph nodes.
+    """
     rng = np.random.default_rng(seed_sequence)
-    # A failed draw can have an empty raster region or be uncolorable with the
-    # requested number of colors.  Four colors suffice for these planar graphs.
+    # A failed draw can have an empty or disconnected raster region, or be
+    # uncolorable with the requested number of colors. Four colors suffice for
+    # the accepted planar graphs.
     max_attempts = 1_000
     for _ in range(max_attempts):
         n_nodes = int(rng.integers(n_nodes_min, n_nodes_max + 1))
         regions = rasterize_voronoi(sample_centroids(n_nodes, rng), n_pixels)
-        if np.unique(regions).size != n_nodes:
+        if not regions_are_four_connected(regions, n_nodes):
             continue
 
         adjacency_matrix = adjacency_from_regions(regions, n_nodes)
@@ -213,9 +251,9 @@ def generate_coloring_sample(
             return ColoringSample(colors[regions], adjacency_matrix, colors, n_nodes)
 
     raise RuntimeError(
-        "Could not generate a properly colored sample after 1000 attempts. "
+        "Could not generate a valid sample after 1000 attempts. "
         "Increase n_colors (four colors suffice for planar graphs) or adjust "
-        "the requested image and graph sizes."
+        "the requested image and graph sizes so every region can be 4-connected."
     )
 
 

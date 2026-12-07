@@ -47,6 +47,13 @@ Color arrays use the smallest unsigned dtype that represents their color IDs
 that represents `n_nodes_max`.
 
 Generation displays a `tqdm` progress bar as worker processes complete samples.
+It retries Voronoi draws with empty regions or regions disconnected under
+four-neighbor connectivity before constructing or coloring the graph. This
+ensures each newly generated node is exactly one four-connected image component,
+including when same-color pixels touch only at a corner.
+Generation also retries a draw if coloring exceeds 1,000 recursive search steps.
+This limit applies only to dataset generation; an unlimited
+`exact_color_graph` call remains available for a conclusive coloring result.
 
 Load a dataset lazily, including a slice of samples, with:
 
