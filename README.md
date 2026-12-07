@@ -88,6 +88,41 @@ Pass the same `seed` to repeat dataset generation or split tie-breaking
 exactly. Without a generation seed, a fresh random dataset is created; a split
 without a seed uses stable dataset-index order for ties.
 
+## Export DeFoG-style `.pt` files
+
+Run [demo_defog.py](demo_defog.py) to see dataset creation, WL splitting, and
+conversion in sequence. Edit its options at the top to choose dataset sizes,
+split fractions, whether to include images, and whether to delete source files.
+This step additionally requires PyTorch and PyTorch Geometric in the environment.
+
+```python
+from defog_conversion import convert_to_defog_pt
+
+paths = convert_to_defog_pt(
+    "data/coloring_10",
+    "data/coloring_10_pt",
+    folds="data/coloring_10/folds.csv",  # Required; pass None for a random split.
+    include_image=True,
+    delete_source=False,
+    seed=1234,
+)
+```
+
+The converter writes `train.pt`, `val.pt`, and `test.pt`; COLORING's `valid`
+fold becomes DeFoG's `val.pt`. Each file stores the PyG `(data, slices)` pair
+used by DeFoG's processed dataset loader. Each graph has one-hot node colors
+`x`, both directions of each edge in `edge_index`, binary one-hot `edge_attr`,
+empty `y`, and `n_nodes`. With `include_image=True`, `image` is a `uint8` tensor
+of shape `(1, H, W)` per graph, which batches to `(batch_size, H, W)`.
+
+Pass `folds=None` explicitly to generate a seeded random 90/5/5 split without
+running WL splitting. Set `include_image=False` for a graph-only export.
+`delete_source=True` removes only the four original `.npy` files,
+`summary.json`, and a supplied folds CSV inside the source directory after
+all three `.pt` files have been written and checked. Other files are retained.
+The DeFoG model must still be adapted to consume `image` for image-conditioned
+training; adding the field to `.pt` does not change the model's inputs.
+
 ## Load and visualize samples
 
 ```python
