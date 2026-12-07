@@ -8,13 +8,28 @@ import matplotlib.pyplot as plt
 import networkx as nx
 import numpy as np
 from matplotlib.axes import Axes
+from matplotlib.colors import Colormap, ListedColormap
 from numpy.typing import NDArray
+
+
+_REFERENCE_COLORS = ("#ffcc66", "#4040bf", "#40bf40", "#bf4040")
+
+
+def _resolve_cmap(cmap: str | Colormap | None, n_colors: int) -> str | Colormap:
+    """Use the reference figure's palette, extending it for extra color IDs."""
+    if cmap is not None:
+        return cmap
+    colors = list(_REFERENCE_COLORS[:n_colors])
+    if n_colors > len(_REFERENCE_COLORS):
+        extra = plt.get_cmap("tab20")(np.linspace(0, 1, n_colors - len(colors)))
+        colors.extend(extra)
+    return ListedColormap(colors)
 
 
 def plot_image(
     image: NDArray[np.unsignedinteger],
     ax: Axes | None = None,
-    cmap: str = "tab10",
+    cmap: str | Colormap | None = None,
     title: str | None = None,
 ) -> Axes:
     """Plot a two-dimensional integer COLORING image.
@@ -26,7 +41,8 @@ def plot_image(
     ax:
         Optional Matplotlib axes. A new axes is created when omitted.
     cmap:
-        Discrete-compatible Matplotlib colormap name.
+        Optional Matplotlib colormap. By default, use the four colors from
+        ``Coloring_Inputs.png``; additional color IDs use ``tab20`` colors.
     title:
         Optional axes title. No title is set by default.
     """
@@ -35,7 +51,13 @@ def plot_image(
     if ax is None:
         _, ax = plt.subplots()
     n_colors = max(1, int(image.max()) + 1)
-    ax.imshow(image, cmap=cmap, interpolation="nearest", vmin=0, vmax=n_colors - 1)
+    ax.imshow(
+        image,
+        cmap=_resolve_cmap(cmap, n_colors),
+        interpolation="nearest",
+        vmin=0,
+        vmax=n_colors - 1,
+    )
     ax.set_axis_off()
     if title is not None:
         ax.set_title(title)
@@ -47,7 +69,7 @@ def plot_graph(
     node_colors: Sequence[int] | NDArray[np.unsignedinteger],
     node_positions: NDArray[np.floating] | None = None,
     ax: Axes | None = None,
-    cmap: str = "tab10",
+    cmap: str | Colormap | None = None,
     title: str | None = None,
 ) -> Axes:
     """Plot an unpadded COLORING graph.
@@ -55,6 +77,7 @@ def plot_graph(
     A Kamada--Kawai layout is computed unless ``node_positions`` is supplied.
     The generated dataset does not store Voronoi centroid coordinates, but
     :func:`utils.get_graph` can estimate positions from an image.
+    The default node colors match :func:`plot_image` and ``Coloring_Inputs.png``.
     """
     if (
         adjacency_matrix.ndim != 2
@@ -92,7 +115,7 @@ def plot_graph(
         positions[:, 0],
         positions[:, 1], 
         c=colors,
-        cmap=cmap,
+        cmap=_resolve_cmap(cmap, n_colors),
         vmin=0,
         vmax=n_colors - 1,
         edgecolors="black",

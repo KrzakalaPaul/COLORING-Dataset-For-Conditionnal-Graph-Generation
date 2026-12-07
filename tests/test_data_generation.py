@@ -69,6 +69,16 @@ class RegionConnectivityTests(unittest.TestCase):
         sample = generate_coloring_sample(128, 64, 64, 4, seed)
         self.assertEqual(len(get_graph(sample.image, False).node_colors), 64)
 
+    def test_coloring_ties_follow_seed(self):
+        complete_four = np.ones((4, 4), dtype=bool)
+        np.fill_diagonal(complete_four, False)
+        first = color_graph(complete_four, 4, np.random.default_rng(1))
+        repeated = color_graph(complete_four, 4, np.random.default_rng(1))
+        second = color_graph(complete_four, 4, np.random.default_rng(2))
+        np.testing.assert_array_equal(first, repeated)
+        self.assertFalse(np.array_equal(first, second))
+        self.assertEqual(len(np.unique(first)), 4)
+
 
 if __name__ == "__main__":
     unittest.main()
