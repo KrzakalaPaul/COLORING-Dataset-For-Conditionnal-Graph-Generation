@@ -29,6 +29,8 @@ _SOURCE_FILES = (
     "node_colors.npy",
     "n_nodes.npy",
     "summary.json",
+    "fingerprints.npy",
+    "image_embeddings.npy",
 )
 _FOLDS = ("train", "valid", "test")
 _OUTPUT_NAMES = {"train": "train.pt", "valid": "val.pt", "test": "test.pt"}
@@ -66,7 +68,8 @@ def _random_folds(
 
 
 def _to_pyg_data(
-    sample: ColoringDataSample, n_colors: int, include_image: bool
+    sample: ColoringDataSample, n_colors: int, input_image: str | None,
+    representation: np.ndarray | None = None,
 ) -> Data:
     """Convert one unpadded image/graph pair to DeFoG's PyG graph fields."""
     colors = torch.from_numpy(np.array(sample.node_colors, dtype=np.int64))
@@ -81,13 +84,21 @@ def _to_pyg_data(
         y=torch.empty((1, 0), dtype=torch.float32),
         n_nodes=torch.tensor([sample.n_nodes], dtype=torch.long),
     )
-    if include_image:
+    if input_image == "full":
         # The leading dimension makes PyG concatenate images as [batch, H, W].
         data.image = torch.from_numpy(np.array(sample.image, copy=True)).unsqueeze(0)
+    elif input_image is not None:
+        # A leading dimension likewise batches fixed-size vectors as [batch, D].
+        data.image = torch.from_numpy(
+            np.asarray(representation, dtype=np.float32).copy()
+        ).unsqueeze(0)
     return data
 
 
-def _verify_pt(path: Path, expected_count: int, include_image: bool) -> None:
+def _verify_pt(
+    path: Path, expected_count: int, input_image: str | None,
+    feature_dim: int | None,
+) -> None:
     """Read a staged file back before allowing source-file deletion."""
     data, slices = torch.load(path, map_location="cpu", weights_only=False)
     required = {"x", "edge_index", "edge_attr", "y", "n_nodes"}
@@ -97,10 +108,15 @@ def _verify_pt(path: Path, expected_count: int, include_image: bool) -> None:
     count = 1 if slices is None else int(slices["n_nodes"].numel()) - 1
     if count != expected_count:
         raise ValueError(f"Wrong graph count in {path}.")
-    if ("image" in data) != include_image:
+    if ("image" in data) != (input_image is not None):
         raise ValueError(f"Wrong image-field presence in {path}.")
-    if include_image and data.image.shape[0] != expected_count:
-        raise ValueError(f"Wrong image count in {path}.")
+    if input_image is not None:
+        if data.image.shape[0] != expected_count:
+            raise ValueError(f"Wrong image/feature count in {path}.")
+        if feature_dim is not None and (
+            data.image.ndim != 2 or data.image.shape[1] != feature_dim
+        ):
+            raise ValueError(f"Wrong feature dimension in {path}.")
 
 
 def convert_to_defog_pt(
@@ -108,7 +124,8 @@ def convert_to_defog_pt(
     output_directory: str | Path,
     folds: str | Path | None,
     *,
-    include_image: bool = True,
+    input_image: str | None = None,
+    include_image: bool | None = None,
     delete_source: bool = False,
     train_fraction: float = 0.9,
     valid_fraction: float = 0.05,
@@ -119,16 +136,24 @@ def convert_to_defog_pt(
 
     ``folds`` is required: pass a COLORING folds CSV for its WL-aware assignment,
     or explicitly pass ``None`` to use the seeded random fractions. The ``valid``
-    CSV label maps to DeFoG's ``val.pt``. ``include_image=False`` omits images
-    for unconditional graph training. Each output is a PyG ``(data, slices)``
-    pair with one-hot node colors, directed copies of undirected edges, binary
-    one-hot edge attributes, and optional uint8 images of shape ``[1, H, W]``.
+    CSV label maps to DeFoG's ``val.pt``. ``input_image=None`` omits the image
+    field; ``full`` stores uint8 pixels, while ``fingerprint``, ``embedding``,
+    and ``concat`` store precomputed float32 vectors under the same field.
+    ``include_image`` remains as a compatibility alias for ``full`` or None.
+    Each output is a PyG ``(data, slices)`` pair with one-hot node colors,
+    directed copies of undirected edges, and binary one-hot edge attributes.
 
     When ``delete_source=True``, delete only the four source NPY files,
-    ``summary.json``, and the supplied folds CSV if it lies inside the source
+    ``summary.json``, precomputed embeddings, and the supplied folds CSV if inside the source
     directory. Deletion happens after all three outputs are written and read
     back successfully; unrelated files and external CSVs are retained.
     """
+    if input_image not in (None, "fingerprint", "embedding", "concat", "full"):
+        raise ValueError(f"Unknown input_image mode: {input_image!r}")
+    if include_image is not None:
+        if input_image is not None:
+            raise ValueError("Use input_image or include_image, not both.")
+        input_image = "full" if include_image else None
     source = Path(source_directory)
     output = Path(output_directory)
     dataset = ColoringDataset(source, folds_csv=folds)
@@ -143,6 +168,23 @@ def convert_to_defog_pt(
     if any(len(indices) == 0 for indices in indices_by_fold.values()):
         raise ValueError("Each DeFoG split needs at least one graph.")
 
+    fingerprints = None
+    embeddings = None
+    if input_image in ("fingerprint", "concat"):
+        fingerprints = np.load(source / "fingerprints.npy", mmap_mode="r")
+        if fingerprints.ndim != 2 or fingerprints.shape[0] != len(dataset):
+            raise ValueError("fingerprints.npy must have one row per sample.")
+    if input_image in ("embedding", "concat"):
+        embeddings = np.load(source / "image_embeddings.npy", mmap_mode="r")
+        if embeddings.ndim != 2 or embeddings.shape[0] != len(dataset):
+            raise ValueError("image_embeddings.npy must have one row per sample.")
+    feature_dim = None
+    if input_image in ("fingerprint", "embedding", "concat"):
+        feature_dim = (
+            (fingerprints.shape[1] if fingerprints is not None else 0)
+            + (embeddings.shape[1] if embeddings is not None else 0)
+        )
+
     n_colors = int(np.max(dataset.node_colors)) + 1
     summary_path = source / "summary.json"
     if summary_path.exists():
@@ -154,21 +196,30 @@ def convert_to_defog_pt(
     with TemporaryDirectory(prefix=".defog-export-", dir=output) as stage_dir:
         staged = Path(stage_dir)
         for fold, indices in indices_by_fold.items():
-            data_list = [
-                _to_pyg_data(dataset[int(index)], n_colors, include_image)
-                for index in indices
-            ]
+            data_list = []
+            for index in indices:
+                index = int(index)
+                parts = []
+                if embeddings is not None:
+                    parts.append(embeddings[index])
+                if fingerprints is not None:
+                    parts.append(fingerprints[index])
+                representation = np.concatenate(parts) if parts else None
+                data_list.append(_to_pyg_data(
+                    dataset[index], n_colors, input_image, representation
+                ))
             data, slices = InMemoryDataset.collate(data_list)
             torch.save((data, slices), staged / _OUTPUT_NAMES[fold])
             del data_list, data, slices
 
         for fold, indices in indices_by_fold.items():
-            _verify_pt(staged / _OUTPUT_NAMES[fold], len(indices), include_image)
+            _verify_pt(staged / _OUTPUT_NAMES[fold], len(indices), input_image, feature_dim)
         for fold, path in paths.items():
             os.replace(staged / _OUTPUT_NAMES[fold], path)
 
     if delete_source:
         del dataset  # Close references to the source memory maps before cleanup.
+        del fingerprints, embeddings
         for filename in _SOURCE_FILES:
             (source / filename).unlink(missing_ok=True)
         if folds is not None:

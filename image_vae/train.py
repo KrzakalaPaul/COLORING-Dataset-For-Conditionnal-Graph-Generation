@@ -15,7 +15,7 @@ from lightning.pytorch.loggers import CSVLogger
 
 from data_generation import create_coloring_dataset
 
-from .data import ImageDataModule, ImageDataset
+from .data import ImageDataModule, ImageDataset, ensure_component_areas
 from .module import ImageVAEModule
 from .preview import ReconstructionPreview
 
@@ -32,6 +32,10 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--preset", choices=PRESETS, default="small")
     p.add_argument("--dataset-dir", type=Path, required=True)
     p.add_argument("--run-dir", type=Path, required=True)
+    p.add_argument("--init-checkpoint", type=Path, default=None,
+                   help="Initialize model weights from a checkpoint; start a fresh optimizer and schedule.")
+    p.add_argument("--resume-checkpoint", type=Path, default=None,
+                   help="Resume a stopped run, including optimizer and scheduler state.")
     p.add_argument("--generate-samples", type=int, default=0, help="Create a fresh, separate pretraining corpus; 0 reads an existing one.")
     p.add_argument("--generation-seed", type=int, default=2027)
     p.add_argument("--generation-workers", type=int, default=4)
@@ -42,8 +46,14 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--min-learning-rate", type=float, default=1e-5)
     p.add_argument("--latent-dim", type=int, default=128)
     p.add_argument("--base-channels", type=int, default=16)
-    p.add_argument("--kl-weight", type=float, default=1e-3)
+    p.add_argument("--kl-weight", type=float, default=1e-4)
     p.add_argument("--boundary-weight", type=float, default=2.0)
+    p.add_argument("--color-balance-power", type=float, default=0.0)
+    p.add_argument("--component-balance-power", type=float, default=0.0,
+                   help="Upweight small 4-connected image components during training.")
+    p.add_argument("--edge-loss-weight", type=float, default=0.0)
+    p.add_argument("--deterministic-train", action="store_true",
+                   help="Decode the posterior mean during training, without latent sampling.")
     p.add_argument("--val-fraction", type=float, default=0.1)
     p.add_argument("--test-fraction", type=float, default=0.1)
     p.add_argument("--num-workers", type=int, default=0, help="DataLoader workers.")
@@ -61,6 +71,8 @@ def parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> Path:
     args = parser().parse_args(argv)
+    if args.init_checkpoint is not None and args.resume_checkpoint is not None:
+        raise ValueError("Use either --init-checkpoint or --resume-checkpoint, not both.")
     n_pixels, n_nodes = PRESETS[args.preset]
     for name in ("epochs", "batch_size", "latent_dim", "base_channels"):
         if getattr(args, name) < 1:
@@ -69,9 +81,20 @@ def main(argv: list[str] | None = None) -> Path:
         raise ValueError("Need learning_rate > 0, kl_weight >= 0, boundary_weight >= 1.")
     if args.scheduler_steps < 1 or not 0 <= args.min_learning_rate <= args.learning_rate:
         raise ValueError("Need scheduler_steps > 0 and 0 <= min_learning_rate <= learning_rate.")
+    if not 0 <= args.color_balance_power <= 1:
+        raise ValueError("Need 0 <= color_balance_power <= 1.")
+    if not 0 <= args.component_balance_power <= 1:
+        raise ValueError("Need 0 <= component_balance_power <= 1.")
+    if args.edge_loss_weight < 0:
+        raise ValueError("Need edge_loss_weight >= 0.")
     if args.generate_samples:
-        if args.generate_samples < 3 or (args.dataset_dir / "images.npy").exists():
-            raise ValueError("Generate at least three samples into a fresh dataset directory.")
+        if args.generate_samples < 3:
+            raise ValueError("Generate at least three samples.")
+        if (args.dataset_dir / "images.npy").exists():
+            raise ValueError(
+                f"{args.dataset_dir / 'images.npy'} already exists. "
+                "Omit --generate-samples to reuse the dataset, or choose a new --dataset-dir."
+            )
         create_coloring_dataset(
             args.dataset_dir,
             n_samples=args.generate_samples,
@@ -96,16 +119,20 @@ def main(argv: list[str] | None = None) -> Path:
     else:
         n_colors = 4
 
+    if args.component_balance_power:
+        ensure_component_areas(args.dataset_dir)
+
     pl.seed_everything(args.seed, workers=True)
     data = ImageDataModule(
         args.dataset_dir,
         batch_size=args.batch_size,
         val_fraction=args.val_fraction,
         test_fraction=args.test_fraction,
+        use_component_areas=bool(args.component_balance_power),
         num_workers=args.num_workers,
         seed=args.seed,
     )
-    model = ImageVAEModule(
+    model_kwargs = dict(
         n_pixels=n_pixels,
         n_colors=n_colors,
         latent_dim=args.latent_dim,
@@ -115,9 +142,26 @@ def main(argv: list[str] | None = None) -> Path:
         min_learning_rate=args.min_learning_rate,
         kl_weight=args.kl_weight,
         boundary_weight=args.boundary_weight,
+        color_balance_power=args.color_balance_power,
+        component_balance_power=args.component_balance_power,
+        edge_loss_weight=args.edge_loss_weight,
+        deterministic_train=args.deterministic_train,
+    )
+    model = (
+        ImageVAEModule(**model_kwargs)
+        if args.init_checkpoint is None
+        else ImageVAEModule.load_from_checkpoint(
+            args.init_checkpoint, map_location="cpu", **model_kwargs
+        )
     )
     args.run_dir.mkdir(parents=True, exist_ok=True)
-    config = {**vars(args), "dataset_dir": str(args.dataset_dir), "run_dir": str(args.run_dir)}
+    config = {
+        **vars(args),
+        "dataset_dir": str(args.dataset_dir),
+        "run_dir": str(args.run_dir),
+        "init_checkpoint": str(args.init_checkpoint) if args.init_checkpoint else None,
+        "resume_checkpoint": str(args.resume_checkpoint) if args.resume_checkpoint else None,
+    }
     with (args.run_dir / "config.json").open("w", encoding="utf-8") as file:
         json.dump(config, file, indent=2, sort_keys=True)
     checkpoint = ModelCheckpoint(
@@ -158,7 +202,10 @@ def main(argv: list[str] | None = None) -> Path:
         enable_model_summary=False,
     )
     try:
-        trainer.fit(model, datamodule=data)
+        trainer.fit(
+            model, datamodule=data,
+            ckpt_path=str(args.resume_checkpoint) if args.resume_checkpoint else None,
+        )
     finally:
         if wandb_logger is not None:
             wandb_logger.experiment.finish()

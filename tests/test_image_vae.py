@@ -11,7 +11,9 @@ _HAS_LIGHTNING = importlib.util.find_spec("lightning") is not None
 if _HAS_LIGHTNING:
     import torch
 
-    from image_vae.data import ImageDataModule
+    from image_vae.data import (
+        ImageDataModule, ImageDataset, component_area_map, ensure_component_areas,
+    )
     from image_vae.metrics import boundary_mask, graph_recovery
     from image_vae.model import ConvVAE
     from image_vae.module import ImageVAEModule
@@ -19,6 +21,23 @@ if _HAS_LIGHTNING:
 
 @unittest.skipUnless(_HAS_LIGHTNING, "image VAE dependencies are optional")
 class ImageVAETests(unittest.TestCase):
+    def test_component_area_cache_and_augmentation(self):
+        diagonal = np.array([[0, 1], [1, 0]], dtype=np.uint8)
+        self.assertTrue(np.array_equal(component_area_map(diagonal), np.ones((2, 2))))
+        with TemporaryDirectory() as temp:
+            path = Path(temp)
+            image = np.zeros((32, 32), dtype=np.uint8)
+            image[:, 16:] = 1
+            image[0, 0] = 2
+            np.save(path / "images.npy", image[None])
+            ensure_component_areas(path)
+            dataset = ImageDataset(path, augment=True, use_component_areas=True)
+            for _ in range(16):
+                transformed, areas = dataset[0]
+                self.assertTrue(np.array_equal(
+                    component_area_map(transformed.numpy()), areas.numpy()
+                ))
+
     def test_cosine_schedule_reaches_floor_and_stays_there(self):
         model = ImageVAEModule(
             n_pixels=32, base_channels=8, scheduler_steps=4,

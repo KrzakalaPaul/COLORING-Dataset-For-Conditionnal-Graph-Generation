@@ -1,0 +1,316 @@
+{
+  "feature_order": [
+    "motif_frequencies_2_to_3",
+    "color_by_degree_frequencies_4x64",
+    "color_frequencies_4",
+    "node_count_over_64",
+    "edge_count_over_planar_maximum"
+  ],
+  "fingerprint_dim": 296,
+  "format_version": 1,
+  "max_motif_size": 3,
+  "max_nodes": 64,
+  "motifs": [
+    {
+      "colors": [
+        0,
+        1
+      ],
+      "edge_mask": 1,
+      "k": 2
+    },
+    {
+      "colors": [
+        0,
+        2
+      ],
+      "edge_mask": 1,
+      "k": 2
+    },
+    {
+      "colors": [
+        0,
+        3
+      ],
+      "edge_mask": 1,
+      "k": 2
+    },
+    {
+      "colors": [
+        1,
+        2
+      ],
+      "edge_mask": 1,
+      "k": 2
+    },
+    {
+      "colors": [
+        1,
+        3
+      ],
+      "edge_mask": 1,
+      "k": 2
+    },
+    {
+      "colors": [
+        2,
+        3
+      ],
+      "edge_mask": 1,
+      "k": 2
+    },
+    {
+      "colors": [
+        0,
+        0,
+        1
+      ],
+      "edge_mask": 6,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        0,
+        2
+      ],
+      "edge_mask": 6,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        0,
+        3
+      ],
+      "edge_mask": 6,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        1,
+        1
+      ],
+      "edge_mask": 3,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2
+      ],
+      "edge_mask": 3,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2
+      ],
+      "edge_mask": 5,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2
+      ],
+      "edge_mask": 6,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2
+      ],
+      "edge_mask": 7,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        1,
+        3
+      ],
+      "edge_mask": 3,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        1,
+        3
+      ],
+      "edge_mask": 5,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        1,
+        3
+      ],
+      "edge_mask": 6,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        1,
+        3
+      ],
+      "edge_mask": 7,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        2,
+        2
+      ],
+      "edge_mask": 3,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        2,
+        3
+      ],
+      "edge_mask": 3,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        2,
+        3
+      ],
+      "edge_mask": 5,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        2,
+        3
+      ],
+      "edge_mask": 6,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        2,
+        3
+      ],
+      "edge_mask": 7,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        3,
+        3
+      ],
+      "edge_mask": 3,
+      "k": 3
+    },
+    {
+      "colors": [
+        1,
+        1,
+        2
+      ],
+      "edge_mask": 6,
+      "k": 3
+    },
+    {
+      "colors": [
+        1,
+        1,
+        3
+      ],
+      "edge_mask": 6,
+      "k": 3
+    },
+    {
+      "colors": [
+        1,
+        2,
+        2
+      ],
+      "edge_mask": 3,
+      "k": 3
+    },
+    {
+      "colors": [
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 3,
+      "k": 3
+    },
+    {
+      "colors": [
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 5,
+      "k": 3
+    },
+    {
+      "colors": [
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 6,
+      "k": 3
+    },
+    {
+      "colors": [
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 7,
+      "k": 3
+    },
+    {
+      "colors": [
+        1,
+        3,
+        3
+      ],
+      "edge_mask": 3,
+      "k": 3
+    },
+    {
+      "colors": [
+        2,
+        2,
+        3
+      ],
+      "edge_mask": 6,
+      "k": 3
+    },
+    {
+      "colors": [
+        2,
+        3,
+        3
+      ],
+      "edge_mask": 3,
+      "k": 3
+    }
+  ],
+  "n_colors": 4
+}

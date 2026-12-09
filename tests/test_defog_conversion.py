@@ -42,7 +42,7 @@ class DeFoGConversionTests(unittest.TestCase):
         folds = self.source / "folds.csv"
         folds.write_text("train\ntrain\nvalid\nvalid\ntest\ntest\n", encoding="utf-8")
         paths = convert_to_defog_pt(
-            self.source, self.output, folds=folds, delete_source=True
+            self.source, self.output, folds=folds, input_image="full", delete_source=True
         )
 
         self.assertEqual(paths["valid"].name, "val.pt")
@@ -58,6 +58,8 @@ class DeFoGConversionTests(unittest.TestCase):
         self.assertTrue((self.source / "notes.txt").exists())
 
     def test_explicit_none_splits_and_deletes_only_source_files(self):
+        np.save(self.source / "fingerprints.npy", np.zeros((6, 274), dtype=np.float32))
+        np.save(self.source / "image_embeddings.npy", np.zeros((6, 128), dtype=np.float32))
         paths = convert_to_defog_pt(
             self.source,
             self.output,
@@ -79,7 +81,7 @@ class DeFoGConversionTests(unittest.TestCase):
         folds = Path(self.directory.name) / "external_folds.csv"
         folds.write_text("train\ntrain\ntrain\ntrain\nvalid\ntest\n", encoding="utf-8")
         paths = convert_to_defog_pt(
-            self.source, self.output, folds=folds, delete_source=True
+            self.source, self.output, folds=folds, input_image="full", delete_source=True
         )
         data, slices = torch.load(paths["test"], weights_only=False)
         self.assertIsNone(slices)
@@ -101,6 +103,37 @@ class DeFoGConversionTests(unittest.TestCase):
                 )
         self.assertTrue((self.source / "images.npy").exists())
         self.assertFalse((self.output / "train.pt").exists())
+
+    def test_precomputed_modes_preserve_sample_order_and_feature_layout(self):
+        folds = self.source / "folds.csv"
+        folds.write_text("train\ntrain\nvalid\nvalid\ntest\ntest\n", encoding="utf-8")
+        fingerprints = np.arange(12, dtype=np.float32).reshape(6, 2)
+        embeddings = (100 + np.arange(18, dtype=np.float32)).reshape(6, 3)
+        np.save(self.source / "fingerprints.npy", fingerprints)
+        np.save(self.source / "image_embeddings.npy", embeddings)
+        expected = {
+            "fingerprint": fingerprints[:2],
+            "embedding": embeddings[:2],
+            "concat": np.concatenate((embeddings[:2], fingerprints[:2]), axis=1),
+        }
+        for mode, first_two in expected.items():
+            with self.subTest(mode=mode):
+                paths = convert_to_defog_pt(
+                    self.source, self.output / mode, folds=folds, input_image=mode
+                )
+                data, _ = torch.load(paths["train"], weights_only=False)
+                np.testing.assert_array_equal(data.image.numpy(), first_two)
+                self.assertEqual(data.image.dtype, torch.float32)
+
+    def test_default_none_omits_image(self):
+        paths = convert_to_defog_pt(
+            self.source, self.output, folds=None,
+            train_fraction=0.5, valid_fraction=1 / 3, test_fraction=1 / 6,
+            seed=7,
+        )
+        for path in paths.values():
+            data, _ = torch.load(path, weights_only=False)
+            self.assertNotIn("image", data)
 
 
 if __name__ == "__main__":

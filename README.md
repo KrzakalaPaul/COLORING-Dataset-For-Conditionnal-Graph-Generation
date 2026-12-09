@@ -4,7 +4,7 @@ COLORING is a synthetic dataset of image/graph pairs.  Each integer image is a
 Voronoi partition whose region adjacency is the target planar graph; adjacent
 regions are assigned different color IDs.
 
-Run [demo_defog.py](demo_defog.py) to generate COLORING in a PyTorch Geometric
+Run [demo_defog_simplified.py](demo_defog_simplified.py) to generate COLORING in a PyTorch Geometric
 format similar to DeFoG: `train.pt`, `val.pt`, and `test.pt`. Load one training
 sample with PyTorch and PyG:
 
@@ -15,12 +15,13 @@ from torch_geometric.utils import to_dense_adj
 
 dataset = InMemoryDataset(root=None)
 dataset.data, dataset.slices = torch.load(
-    "data/coloring_defog_demo_pt/train.pt", map_location="cpu", weights_only=False
+    "data/coloring_defog_16nodes_1000_pt/train.pt", map_location="cpu", weights_only=False
 )
 sample = dataset[0]
 print(to_dense_adj(sample.edge_index, max_num_nodes=sample.num_nodes)[0])  # adjacency
 print(sample.x)          # one-hot node colors
-print(sample.image[0])   # color-ID image (when INCLUDE_IMAGE=True)
+if "image" in sample:
+    print(sample.image[0])  # pixels or a precomputed vector, per input type
 ```
 
 - **Top row**: Input image  
@@ -116,8 +117,10 @@ without a seed uses stable dataset-index order for ties.
 ## Export DeFoG-style `.pt` files
 
 Run [demo_defog.py](demo_defog.py) to see dataset creation, WL splitting, and
-conversion in sequence. Edit its options at the top to choose dataset sizes,
-split fractions, whether to include images, and whether to delete source files.
+conversion in sequence, with detailed options and either raw image or no image.
+For 8-, 16-, 32-, or 64-node fixed settings with graph fingerprints or pretrained
+image embeddings, use [demo_defog_simplified.py](demo_defog_simplified.py): edit
+only `SETTING`, `N_GRAPHS`, and `INPUT_TYPE` at the top.
 The demo saves a plot of a few image/graph pairs as `sample_preview.png` in the
 output directory immediately after dataset creation.
 This step additionally requires PyTorch and PyTorch Geometric in the environment.
@@ -129,7 +132,7 @@ paths = convert_to_defog_pt(
     "data/coloring_10",
     "data/coloring_10_pt",
     folds="data/coloring_10/folds.csv",  # Required; pass None for a random split.
-    include_image=True,
+    input_image="full",
     delete_source=False,
     seed=1234,
 )
@@ -139,13 +142,32 @@ The converter writes `train.pt`, `val.pt`, and `test.pt`; COLORING's `valid`
 fold becomes DeFoG's `val.pt`. Each file stores the PyG `(data, slices)` pair
 used by DeFoG's processed dataset loader. Each graph has one-hot node colors
 `x`, both directions of each edge in `edge_index`, binary one-hot `edge_attr`,
-empty `y`, and `n_nodes`. With `include_image=True`, `image` is a `uint8` tensor
-of shape `(1, H, W)` per graph, which batches to `(batch_size, H, W)`.
+empty `y`, and `n_nodes`. `INPUT_TYPE` in the simplified demo selects the optional
+`image` field:
+
+| Mode | `image` field per graph |
+| --- | --- |
+| `None` | Omitted |
+| `"fingerprint"` | 242 / 274 / 338 / 296 float32 graph features for 8 / 16 / 32 / 64 nodes |
+| `"embedding"` | 128 float32 pretrained image features for 8 or 16 nodes |
+| `"concat"` | Image then graph features: 370 / 402 floats for 8 / 16 nodes |
+| `"full"` | Original uint8 pixels, shape `(1, H, W)` |
+
+The two pretrained encoders and four fixed graph-motif vocabularies are tracked in
+[artifacts/coloring_embeddings](artifacts/coloring_embeddings/README.md).
+`precompute_embeddings(dataset_dir, input_image, fingerprint_workers=4)` in
+[dataset_embeddings.py](dataset_embeddings.py) writes `fingerprints.npy` and/or
+`image_embeddings.npy` in original sample order before conversion. Fingerprint
+precomputation uses worker processes; image precomputation uses a GPU when
+available and warns before falling back to CPU. The pretrained image encoders
+are for exactly 8 nodes at 32×32 or 16 nodes at 64×64. The 32- and 64-node
+settings use 128×128 images and support fingerprints and raw images;
+`embedding` and `concat` raise an error until their encoders are available.
 
 Pass `folds=None` explicitly to generate a seeded random 90/5/5 split without
-running WL splitting. Set `include_image=False` for a graph-only export.
-`delete_source=True` removes only the four original `.npy` files,
-`summary.json`, and a supplied folds CSV inside the source directory after
+running WL splitting. `input_image=None` gives a graph-only export.
+`delete_source=True` removes the four original `.npy` files, any precomputed
+feature arrays, `summary.json`, and a supplied folds CSV inside the source directory after
 all three `.pt` files have been written and checked. Other files are retained.
 The DeFoG model must still be adapted to consume `image` for image-conditioned
 training; adding the field to `.pt` does not change the model's inputs.

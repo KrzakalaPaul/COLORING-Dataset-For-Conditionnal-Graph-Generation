@@ -58,7 +58,7 @@ loss. Adjust the split with `--val-fraction` and `--test-fraction`.
 ```bash
 python -m image_vae.evaluate \
   --checkpoint runs/vae_64_16/checkpoints/best.ckpt \
-  --dataset-dir data/vae_pretrain_64_16 --n-samples 32
+  --dataset-dir data/vae_pretrain_64_16 --split val --n-samples 0
 
 python -m image_vae.export \
   --checkpoint runs/vae_64_16/checkpoints/best.ckpt \
@@ -68,6 +68,10 @@ python -m image_vae.export \
 
 `evaluate` reports categorical cross-entropy, pixel accuracy, boundary pixel
 accuracy, node-count error, and exact graph recovery of reconstructed images.
+`--split val` or `--split test` uses the same seeded partition as training;
+`--n-samples 0` evaluates the whole subset. `--split all` preserves the old
+behavior of sampling the full dataset. Match `--seed`, `--val-fraction`, and
+`--test-fraction` to the training run when you override their defaults.
 The graph metrics use `get_graph` **after training**, solely to assess whether
 the image reconstruction preserved topology. `export` saves a float32 array of
 shape `(n_samples, latent_dim)` in original `images.npy` order. The saved
@@ -89,7 +93,7 @@ embeddings = encoder(images)  # (batch, latent_dim), deterministic
 
 ## Parameters to tune
 
-`--latent-dim` (default 128), `--base-channels` (16), `--kl-weight` (0.001),
+`--latent-dim` (default 128), `--base-channels` (16), `--kl-weight` (0.0001),
 `--boundary-weight` (2), and `--learning-rate` (0.001) control the model.
 AdamW uses a step-based cosine schedule: `--scheduler-steps` defaults to 10,000
 optimizer updates and `--min-learning-rate` defaults to 0.00001. The learning
@@ -107,3 +111,126 @@ records the preset, seeds, dataset path, and hyperparameters. Use
 `--wandb-project`, `--wandb-entity`, and `--wandb-name` to organize runs, or
 `--wandb-mode disabled` for CSV only. Lightning saves `best.ckpt`, `last.ckpt`,
 and CSV logs in the run directory. `--help` lists all arguments.
+
+For image-only weighting experiments, `--color-balance-power 0.5` weights
+pixels by the inverse square root of their color's total area in that image.
+`--component-balance-power 0.5` instead uses the area of each four-connected
+same-color component. Component areas are computed from images alone and
+cached as `component_areas.npy` in the dataset directory; the cache follows
+training flips and rotations. Both options default to zero. The optional
+`--edge-loss-weight` adds a separate boundary term; it was not used in the
+selected checkpoint below.
+
+## Tiny preset: initial local pilot
+
+On 10,000 independently generated 32×32, 8-node images, four 20-epoch runs
+used the same split, seed, batch size, and cosine schedule. The best checkpoints
+gave these results on the 1,000-image validation subset:
+
+| Width | KL weight | Boundary weight | Pixel accuracy | Boundary accuracy | Exact graph recovery |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 16 | 0.001 | 2 | 95.9% | 81.7% | 41.9% |
+| 16 | 0.0001 | 2 | 96.8% | 85.7% | **43.1%** |
+| 24 | 0.0001 | 2 | **97.3%** | **87.8%** | 41.3% |
+| 16 | 0.0001 | 4 | 97.0% | 86.6% | 41.9% |
+
+The width-16, KL-0.0001 run led this initial pilot. On the held-out 1,000-image
+test subset, it reached 96.8%
+pixel accuracy, 85.6% boundary accuracy, and 39.9% exact graph recovery.
+The original default reached 95.8%, 81.6%, and 39.6%, respectively. These
+are single-seed comparisons; the exact-graph difference is small.
+
+## Extended tiny search
+
+The next search kept the latent dimension at 128 and selected checkpoints using
+validation data. A separate 100,000-image corpus was generated with seed 2028;
+the fixed comparison set remained the 1,000-image validation subset of the
+original 10,000-image corpus (seed 2027, split seed 1234). Exact graph recovery
+was measured by `python -m image_vae.evaluate --split val --n-samples 0`.
+
+| Training | Width | KL weight | Validation exact graph recovery |
+| --- | ---: | ---: | ---: |
+| 10k images, 60 epochs | 24 | 1e-6 | 54.2% |
+| 10k images, 120 epochs | 32 | 1e-6 | 62.4% |
+| 100k images, 80 epochs | 32 | 1e-6 | 78.0% |
+| Previous checkpoint + 40 epochs | 32 | 1e-6 | 79.3% |
+| Previous checkpoint + edge loss, 40 epochs | 32 | 1e-6 | 78.7% |
+| Previous checkpoint + color balance, 40 epochs | 32 | 1e-6 | 80.2% |
+| Previous checkpoint + component balance, 40 epochs | 32 | 1e-6 | 79.6% |
+| Previous checkpoint + deterministic training, 40 epochs | 32 | 1e-6 | 79.3% |
+| Color-balanced checkpoint + 20 epochs | 32 | 1e-6 | **80.6%** |
+
+The selected local checkpoint is
+`runs/vae_32_8_100k_hpo_w32_colorbalance05_final20/checkpoints/best.ckpt`.
+Its 128-dimensional encoder has 975,684 trainable parameters. On the original
+1,000-image test subset, it achieved 99.66% pixel accuracy, 98.38% boundary
+accuracy, and 76.2% exact graph recovery. On the separate 10,000-image test
+subset of the larger corpus, it achieved 99.66% pixel accuracy, 98.41%
+boundary accuracy, and 81.25% exact graph recovery. The variation in exact
+graph recovery between these subsets matters when comparing close candidates.
+
+The two useful changes were more independently generated training images and
+longer training. The final 40- and 20-epoch stages initialized from the
+previous best checkpoint using `--init-checkpoint`, which loads weights and
+starts a fresh AdamW optimizer and cosine schedule. The last two stages used
+`--color-balance-power 0.5` to give rare colors within each image more weight.
+`--edge-loss-weight 0.2` and `--deterministic-train` were tested but did not
+improve exact graph recovery here. All graph scores above used the same
+resolution and 128-dimensional latent.
+The component-balance run used `--component-balance-power 0.5` and the same
+initial checkpoint, training duration, and fixed validation set as the
+40-epoch color-balance run. It did not improve exact graph recovery over
+color balance in this experiment.
+
+## Repeat the weighting comparison on new images
+
+From the repository root, run:
+
+```bash
+python -m image_vae.compare_weighting
+```
+
+This **replaces** `data/vae_32_8_100k_seed2028` with 100,000 newly generated
+32×32, 8-node images (generation seed 3031). Three variants train independently
+from epoch 1 for 120 continuous epochs: global color weighting with boundary
+weight 2, local component weighting with boundary weight 2, and global color
+weighting with boundary weight 1 (no extra boundary emphasis). AdamW state is
+preserved throughout each run, with one cosine schedule over 75,000 steps.
+All three use identical splits, architecture, random seed, and training duration.
+The script evaluates exact graph recovery on
+all held-out validation and test images and writes
+`runs/vae_32_8_weight_comparison_seed3031/comparison.json`. Existing training
+runs are retained. The run directory must be fresh. Use `--dataset-dir`,
+`--run-dir`, `--samples`, or `--generation-seed` to change those defaults;
+`--accelerator cpu` is available if needed.
+
+## Overnight sweep for 16- and 64-node images
+
+Run from the repository root on the local GPU:
+
+```bash
+python -m image_vae.overnight_sweep
+```
+
+The script generates separate image-only pretraining corpora and runs four
+configurations per setting. All use a 128-dimensional latent, global color
+weighting with power 0.5, AdamW, and one cosine schedule across the full run.
+The candidates vary one parameter at a time around the baseline:
+
+| Setting | Images | Batch | Epochs | Baseline width | Wider width | KL weights tried | Boundary weights tried |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 64×64, 16 nodes | 100,000 | 128 | 100 | 32 | 48 | 1e-6, 1e-5 | 2, 1 |
+| 128×128, 64 nodes | 40,000 | 64 | 80 | 24 | 32 | 1e-6, 1e-5 | 2, 1 |
+
+The wider, higher-KL, and boundary-weight-1 runs each differ from the baseline
+in only that parameter. Candidate selection uses exact graph recovery on a
+fixed 2,000-image validation subset; node-count error and reconstruction
+accuracy break ties. The selected candidate for each setting is then scored
+on the full validation and test subsets. Training reads only images; graph
+recovery is evaluation-only. Results are saved in
+`runs/vae_overnight_small_large/results.json`, with interim scores in
+`validation_summary.json`. Re-running the same command skips finished runs
+and resumes an interrupted run from `last.ckpt`, preserving its optimizer and
+scheduler state. Use `--wandb-mode online` to upload logs directly; the default
+keeps W&B logs offline. Use `--presets small` or `--presets large` to run only
+one setting in a fresh `--run-root`.

@@ -1,0 +1,2016 @@
+{
+  "feature_order": [
+    "motif_frequencies_2_to_4",
+    "color_by_degree_frequencies_4x16",
+    "color_frequencies_4",
+    "node_count_over_16",
+    "edge_count_over_planar_maximum"
+  ],
+  "fingerprint_dim": 274,
+  "format_version": 1,
+  "max_motif_size": 4,
+  "max_nodes": 16,
+  "motifs": [
+    {
+      "colors": [
+        0,
+        1
+      ],
+      "edge_mask": 1,
+      "k": 2
+    },
+    {
+      "colors": [
+        0,
+        2
+      ],
+      "edge_mask": 1,
+      "k": 2
+    },
+    {
+      "colors": [
+        0,
+        3
+      ],
+      "edge_mask": 1,
+      "k": 2
+    },
+    {
+      "colors": [
+        1,
+        2
+      ],
+      "edge_mask": 1,
+      "k": 2
+    },
+    {
+      "colors": [
+        1,
+        3
+      ],
+      "edge_mask": 1,
+      "k": 2
+    },
+    {
+      "colors": [
+        2,
+        3
+      ],
+      "edge_mask": 1,
+      "k": 2
+    },
+    {
+      "colors": [
+        0,
+        0,
+        1
+      ],
+      "edge_mask": 6,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        0,
+        2
+      ],
+      "edge_mask": 6,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        0,
+        3
+      ],
+      "edge_mask": 6,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        1,
+        1
+      ],
+      "edge_mask": 3,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2
+      ],
+      "edge_mask": 3,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2
+      ],
+      "edge_mask": 5,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2
+      ],
+      "edge_mask": 6,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2
+      ],
+      "edge_mask": 7,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        1,
+        3
+      ],
+      "edge_mask": 3,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        1,
+        3
+      ],
+      "edge_mask": 5,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        1,
+        3
+      ],
+      "edge_mask": 6,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        1,
+        3
+      ],
+      "edge_mask": 7,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        2,
+        2
+      ],
+      "edge_mask": 3,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        2,
+        3
+      ],
+      "edge_mask": 3,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        2,
+        3
+      ],
+      "edge_mask": 5,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        2,
+        3
+      ],
+      "edge_mask": 6,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        2,
+        3
+      ],
+      "edge_mask": 7,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        3,
+        3
+      ],
+      "edge_mask": 3,
+      "k": 3
+    },
+    {
+      "colors": [
+        1,
+        1,
+        2
+      ],
+      "edge_mask": 6,
+      "k": 3
+    },
+    {
+      "colors": [
+        1,
+        1,
+        3
+      ],
+      "edge_mask": 6,
+      "k": 3
+    },
+    {
+      "colors": [
+        1,
+        2,
+        2
+      ],
+      "edge_mask": 3,
+      "k": 3
+    },
+    {
+      "colors": [
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 3,
+      "k": 3
+    },
+    {
+      "colors": [
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 5,
+      "k": 3
+    },
+    {
+      "colors": [
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 6,
+      "k": 3
+    },
+    {
+      "colors": [
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 7,
+      "k": 3
+    },
+    {
+      "colors": [
+        1,
+        3,
+        3
+      ],
+      "edge_mask": 3,
+      "k": 3
+    },
+    {
+      "colors": [
+        2,
+        2,
+        3
+      ],
+      "edge_mask": 6,
+      "k": 3
+    },
+    {
+      "colors": [
+        2,
+        3,
+        3
+      ],
+      "edge_mask": 3,
+      "k": 3
+    },
+    {
+      "colors": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "edge_mask": 52,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        0,
+        2
+      ],
+      "edge_mask": 52,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        0,
+        3
+      ],
+      "edge_mask": 52,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "edge_mask": 14,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "edge_mask": 30,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "edge_mask": 14,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "edge_mask": 22,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "edge_mask": 30,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "edge_mask": 42,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "edge_mask": 44,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "edge_mask": 46,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "edge_mask": 52,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "edge_mask": 54,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        1,
+        2
+      ],
+      "edge_mask": 62,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        1,
+        3
+      ],
+      "edge_mask": 14,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        1,
+        3
+      ],
+      "edge_mask": 22,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        1,
+        3
+      ],
+      "edge_mask": 30,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        1,
+        3
+      ],
+      "edge_mask": 42,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        1,
+        3
+      ],
+      "edge_mask": 44,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        1,
+        3
+      ],
+      "edge_mask": 46,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        1,
+        3
+      ],
+      "edge_mask": 52,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        1,
+        3
+      ],
+      "edge_mask": 54,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        1,
+        3
+      ],
+      "edge_mask": 62,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        2,
+        2
+      ],
+      "edge_mask": 14,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        2,
+        2
+      ],
+      "edge_mask": 30,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        2,
+        3
+      ],
+      "edge_mask": 14,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        2,
+        3
+      ],
+      "edge_mask": 22,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        2,
+        3
+      ],
+      "edge_mask": 30,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        2,
+        3
+      ],
+      "edge_mask": 42,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        2,
+        3
+      ],
+      "edge_mask": 44,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        2,
+        3
+      ],
+      "edge_mask": 46,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        2,
+        3
+      ],
+      "edge_mask": 52,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        2,
+        3
+      ],
+      "edge_mask": 54,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        2,
+        3
+      ],
+      "edge_mask": 62,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        3,
+        3
+      ],
+      "edge_mask": 14,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        0,
+        3,
+        3
+      ],
+      "edge_mask": 30,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "edge_mask": 7,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "edge_mask": 7,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "edge_mask": 19,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "edge_mask": 22,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "edge_mask": 23,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "edge_mask": 49,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "edge_mask": 51,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "edge_mask": 52,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "edge_mask": 53,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        1,
+        2
+      ],
+      "edge_mask": 55,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        1,
+        3
+      ],
+      "edge_mask": 7,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        1,
+        3
+      ],
+      "edge_mask": 19,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        1,
+        3
+      ],
+      "edge_mask": 22,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        1,
+        3
+      ],
+      "edge_mask": 23,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        1,
+        3
+      ],
+      "edge_mask": 49,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        1,
+        3
+      ],
+      "edge_mask": 51,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        1,
+        3
+      ],
+      "edge_mask": 52,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        1,
+        3
+      ],
+      "edge_mask": 53,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        1,
+        3
+      ],
+      "edge_mask": 55,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "edge_mask": 7,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "edge_mask": 13,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "edge_mask": 14,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "edge_mask": 15,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "edge_mask": 25,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "edge_mask": 26,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "edge_mask": 27,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "edge_mask": 30,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        2
+      ],
+      "edge_mask": 31,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 7,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 13,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 14,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 15,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 19,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 22,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 23,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 25,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 26,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 27,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 28,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 29,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 30,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 31,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 35,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 37,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 39,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 41,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 42,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 43,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 44,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 45,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 46,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 47,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 49,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 50,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 51,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 52,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 53,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 54,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 55,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 57,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 58,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 59,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 60,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 61,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 62,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 63,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        3,
+        3
+      ],
+      "edge_mask": 7,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        3,
+        3
+      ],
+      "edge_mask": 13,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        3,
+        3
+      ],
+      "edge_mask": 14,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        3,
+        3
+      ],
+      "edge_mask": 15,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        3,
+        3
+      ],
+      "edge_mask": 25,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        3,
+        3
+      ],
+      "edge_mask": 26,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        3,
+        3
+      ],
+      "edge_mask": 27,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        3,
+        3
+      ],
+      "edge_mask": 30,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        1,
+        3,
+        3
+      ],
+      "edge_mask": 31,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        2,
+        2,
+        2
+      ],
+      "edge_mask": 7,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        2,
+        2,
+        3
+      ],
+      "edge_mask": 7,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        2,
+        2,
+        3
+      ],
+      "edge_mask": 19,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        2,
+        2,
+        3
+      ],
+      "edge_mask": 22,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        2,
+        2,
+        3
+      ],
+      "edge_mask": 23,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        2,
+        2,
+        3
+      ],
+      "edge_mask": 49,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        2,
+        2,
+        3
+      ],
+      "edge_mask": 51,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        2,
+        2,
+        3
+      ],
+      "edge_mask": 52,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        2,
+        2,
+        3
+      ],
+      "edge_mask": 53,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        2,
+        2,
+        3
+      ],
+      "edge_mask": 55,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        2,
+        3,
+        3
+      ],
+      "edge_mask": 7,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        2,
+        3,
+        3
+      ],
+      "edge_mask": 13,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        2,
+        3,
+        3
+      ],
+      "edge_mask": 14,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        2,
+        3,
+        3
+      ],
+      "edge_mask": 15,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        2,
+        3,
+        3
+      ],
+      "edge_mask": 25,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        2,
+        3,
+        3
+      ],
+      "edge_mask": 26,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        2,
+        3,
+        3
+      ],
+      "edge_mask": 27,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        2,
+        3,
+        3
+      ],
+      "edge_mask": 30,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        2,
+        3,
+        3
+      ],
+      "edge_mask": 31,
+      "k": 4
+    },
+    {
+      "colors": [
+        0,
+        3,
+        3,
+        3
+      ],
+      "edge_mask": 7,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        1,
+        1,
+        2
+      ],
+      "edge_mask": 52,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        1,
+        1,
+        3
+      ],
+      "edge_mask": 52,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "edge_mask": 14,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "edge_mask": 30,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 14,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 22,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 30,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 42,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 44,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 46,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 52,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 54,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        1,
+        2,
+        3
+      ],
+      "edge_mask": 62,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        1,
+        3,
+        3
+      ],
+      "edge_mask": 14,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        1,
+        3,
+        3
+      ],
+      "edge_mask": 30,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        2,
+        2,
+        2
+      ],
+      "edge_mask": 7,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        2,
+        2,
+        3
+      ],
+      "edge_mask": 7,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        2,
+        2,
+        3
+      ],
+      "edge_mask": 19,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        2,
+        2,
+        3
+      ],
+      "edge_mask": 22,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        2,
+        2,
+        3
+      ],
+      "edge_mask": 23,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        2,
+        2,
+        3
+      ],
+      "edge_mask": 49,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        2,
+        2,
+        3
+      ],
+      "edge_mask": 51,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        2,
+        2,
+        3
+      ],
+      "edge_mask": 52,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        2,
+        2,
+        3
+      ],
+      "edge_mask": 53,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        2,
+        2,
+        3
+      ],
+      "edge_mask": 55,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        2,
+        3,
+        3
+      ],
+      "edge_mask": 7,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        2,
+        3,
+        3
+      ],
+      "edge_mask": 13,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        2,
+        3,
+        3
+      ],
+      "edge_mask": 14,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        2,
+        3,
+        3
+      ],
+      "edge_mask": 15,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        2,
+        3,
+        3
+      ],
+      "edge_mask": 25,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        2,
+        3,
+        3
+      ],
+      "edge_mask": 26,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        2,
+        3,
+        3
+      ],
+      "edge_mask": 27,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        2,
+        3,
+        3
+      ],
+      "edge_mask": 30,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        2,
+        3,
+        3
+      ],
+      "edge_mask": 31,
+      "k": 4
+    },
+    {
+      "colors": [
+        1,
+        3,
+        3,
+        3
+      ],
+      "edge_mask": 7,
+      "k": 4
+    },
+    {
+      "colors": [
+        2,
+        2,
+        2,
+        3
+      ],
+      "edge_mask": 52,
+      "k": 4
+    },
+    {
+      "colors": [
+        2,
+        2,
+        3,
+        3
+      ],
+      "edge_mask": 14,
+      "k": 4
+    },
+    {
+      "colors": [
+        2,
+        2,
+        3,
+        3
+      ],
+      "edge_mask": 30,
+      "k": 4
+    },
+    {
+      "colors": [
+        2,
+        3,
+        3,
+        3
+      ],
+      "edge_mask": 7,
+      "k": 4
+    }
+  ],
+  "n_colors": 4
+}

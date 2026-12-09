@@ -2,12 +2,48 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import lightning.pytorch as pl
 import numpy as np
 import torch
+from scipy import ndimage
 from torch.utils.data import DataLoader, Dataset
+from tqdm.auto import tqdm
+
+
+def component_area_map(image: np.ndarray) -> np.ndarray:
+    """Return the area of each pixel's same-color 4-connected component."""
+    areas = np.empty(image.shape, dtype=np.uint16)
+    for color in np.unique(image):
+        mask = image == color
+        labels, _ = ndimage.label(mask)
+        sizes = np.bincount(labels[mask].ravel())
+        areas[mask] = sizes[labels[mask]]
+    return areas
+
+
+def ensure_component_areas(dataset_dir: str | Path) -> Path:
+    """Build a reusable image-derived area cache, atomically if absent or stale."""
+    directory = Path(dataset_dir)
+    images_path = directory / "images.npy"
+    areas_path = directory / "component_areas.npy"
+    images = np.load(images_path, mmap_mode="r")
+    if areas_path.exists() and areas_path.stat().st_mtime_ns >= images_path.stat().st_mtime_ns:
+        areas = np.load(areas_path, mmap_mode="r")
+        if areas.shape == images.shape and areas.dtype == np.uint16:
+            return areas_path
+    with TemporaryDirectory(prefix=".component-areas-", dir=directory) as temp:
+        staged = Path(temp) / "component_areas.npy"
+        areas = np.lib.format.open_memmap(staged, mode="w+", dtype=np.uint16, shape=images.shape)
+        for index in tqdm(range(len(images)), desc="Caching component areas", unit="image"):
+            areas[index] = component_area_map(images[index])
+        areas.flush()
+        del areas
+        os.replace(staged, areas_path)
+    return areas_path
 
 
 class ImageDataset(Dataset):
@@ -18,6 +54,7 @@ class ImageDataset(Dataset):
         dataset_dir: str | Path,
         indices: np.ndarray | None = None,
         augment: bool = False,
+        use_component_areas: bool = False,
     ):
         self.path = Path(dataset_dir) / "images.npy"
         images = np.load(self.path, mmap_mode="r")
@@ -30,22 +67,35 @@ class ImageDataset(Dataset):
             else np.asarray(indices, dtype=np.int64)
         )
         self.augment = augment
+        self.areas_path = self.path.parent / "component_areas.npy" if use_component_areas else None
         self._images = None  # Open lazily in each DataLoader worker.
+        self._areas = None
 
     def __len__(self) -> int:
         return len(self.indices)
 
-    def __getitem__(self, index: int) -> torch.Tensor:
+    def __getitem__(self, index: int) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
         if self._images is None:
             self._images = np.load(self.path, mmap_mode="r")
-        image = np.array(self._images[int(self.indices[index])], copy=True)
+        sample_index = int(self.indices[index])
+        image = np.array(self._images[sample_index], copy=True)
         image_ids = torch.from_numpy(image).long()
+        areas = None
+        if self.areas_path is not None:
+            if self._areas is None:
+                self._areas = np.load(self.areas_path, mmap_mode="r")
+            areas = torch.from_numpy(np.array(self._areas[sample_index], copy=True)).long()
         if self.augment:
             # The eight square symmetries preserve colors, regions, and adjacency.
-            image_ids = torch.rot90(image_ids, int(torch.randint(4, ()).item()), (0, 1))
+            turns = int(torch.randint(4, ()).item())
+            image_ids = torch.rot90(image_ids, turns, (0, 1))
+            if areas is not None:
+                areas = torch.rot90(areas, turns, (0, 1))
             if bool(torch.rand(()) < 0.5):
                 image_ids = torch.flip(image_ids, (1,))
-        return image_ids
+                if areas is not None:
+                    areas = torch.flip(areas, (1,))
+        return image_ids if areas is None else (image_ids, areas)
 
 
 class ImageDataModule(pl.LightningDataModule):
@@ -57,6 +107,7 @@ class ImageDataModule(pl.LightningDataModule):
         batch_size: int = 32,
         val_fraction: float = 0.1,
         test_fraction: float = 0.1,
+        use_component_areas: bool = False,
         num_workers: int = 0,
         seed: int = 1234,
     ):
@@ -65,6 +116,7 @@ class ImageDataModule(pl.LightningDataModule):
         self.batch_size = batch_size
         self.val_fraction = val_fraction
         self.test_fraction = test_fraction
+        self.use_component_areas = use_component_areas
         self.num_workers = num_workers
         self.seed = seed
 
@@ -82,8 +134,14 @@ class ImageDataModule(pl.LightningDataModule):
         n_test = max(1, round(len(images) * self.test_fraction))
         if n_val + n_test >= len(images):
             raise ValueError("Validation and test subsets leave no training images.")
-        self.train_set = ImageDataset(self.dataset_dir, order[n_val + n_test:], augment=True)
-        self.val_set = ImageDataset(self.dataset_dir, order[:n_val])
+        self.train_set = ImageDataset(
+            self.dataset_dir, order[n_val + n_test:], augment=True,
+            use_component_areas=self.use_component_areas,
+        )
+        self.val_set = ImageDataset(
+            self.dataset_dir, order[:n_val],
+            use_component_areas=self.use_component_areas,
+        )
         self.test_set = ImageDataset(self.dataset_dir, order[n_val : n_val + n_test])
         self.n_pixels = images.n_pixels
 
